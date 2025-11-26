@@ -1,6 +1,6 @@
 # Smart Task Analyzer
 
-Smart Task Analyzer is a mini-application built for the **Singularium Software Development Intern** assignment. It ingests a list of tasks, scores them by multiple factors (urgency, importance, effort, dependency impact), and surfaces the top work items alongside plain-English explanations. The solution includes a Django REST backend, vanilla HTML/CSS/JS frontend, and unit tests dedicated to the scoring engine. [[Assignment Brief](file://Singularium_Internship_Assignment_2025.pdf)]
+Smart Task Analyzer is a mini-application built for the **Singularium Software Development Intern** assignment. It ingests a list of tasks, scores them by multiple factors (urgency, importance, effort, dependency impact), and surfaces the top work items alongside plain-English explanations. The solution includes a Django REST backend, vanilla HTML/CSS/JS frontend, and unit tests dedicated to the scoring engine.
 
 ---
 
@@ -8,6 +8,7 @@ Smart Task Analyzer is a mini-application built for the **Singularium Software D
 
 ### Prerequisites
 - Python 3.11 (or ≥ 3.8)
+- Django
 - Node is *not* required (frontend is plain HTML/JS)
 
 ### Installation
@@ -25,7 +26,7 @@ Visit `http://127.0.0.1:8000/` to open the dashboard. The frontend ships a sampl
 
 ---
 
-## 2. Algorithm Explanation (≈ 360 words)
+## 2. Algorithm Explanation
 
 The scoring engine treats prioritization as a weighted blend of four signals: **urgency**, **importance**, **effort**, and **dependency impact**. Each incoming payload is first normalized into a `TaskData` dataclass, validated for unique IDs, and checked for consistent dependencies. A depth-first search detects circular references so that the analyzer never perpetuates impossible execution orders—a hard failure is returned if a loop (e.g., `A -> B -> A`) appears.
 
@@ -136,5 +137,5 @@ These tests act as guardrails while iterating on scoring heuristics.
 - `.venv/` excluded from version control; rely on virtual environments per contributor.
 - Meaningful commits recommended (e.g., `feat: add scoring service`, `feat: build frontend dashboard`, `test: cover dependency cycles`).
 
-Happy prioritizing! 🎯
+Happy prioritizing!
 
