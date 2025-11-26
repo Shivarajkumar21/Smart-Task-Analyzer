@@ -1,0 +1,277 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Smart Task Analyzer</title>
+    <link rel="stylesheet" href="{% static 'css/styles.css' %}" />
+    <link
+      rel="preconnect"
+      href="https://fonts.googleapis.com"
+    />
+    <link
+      rel="preconnect"
+      href="https://fonts.gstatic.com"
+      crossorigin
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body>
+    <header class="page-header">
+      <div>
+        <p class="eyebrow">Singularium Technical Assessment</p>
+        <h1>Smart Task Analyzer</h1>
+        <p class="subtitle">
+          Score, prioritize, and explain today's most impactful work based on
+          urgency, importance, effort, and dependencies.
+        </p>
+      </div>
+      <div class="status-badge">
+        <span class="dot"></span>
+        Ready to analyze
+      </div>
+    </header>
+
+    <section class="stats-grid" id="stats-grid">
+      <article class="stat-card">
+        <p>Total tasks</p>
+        <h3 id="stat-total">0</h3>
+        <small id="stat-total-sub">Add your first task to begin</small>
+      </article>
+      <article class="stat-card">
+        <p>Urgent / overdue</p>
+        <h3 id="stat-urgent">0</h3>
+        <small id="stat-urgent-sub">Due within 48h or past due</small>
+      </article>
+      <article class="stat-card">
+        <p>Avg. importance</p>
+        <h3 id="stat-importance">0</h3>
+        <small id="stat-importance-sub">1 (low) – 10 (high)</small>
+      </article>
+      <article class="stat-card">
+        <p>Quick wins &lt; 3h</p>
+        <h3 id="stat-quick">0</h3>
+        <small id="stat-quick-sub">Lower effort, high focus</small>
+      </article>
+    </section>
+
+    <main class="layout">
+      <section class="panel form-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Add Tasks</h2>
+            <p>Capture tasks individually or paste the JSON payload you received.</p>
+          </div>
+          <button id="reset-btn" type="button" class="link-button">
+            Clear All
+          </button>
+        </div>
+
+        <form id="task-form" class="task-form">
+          <div class="field">
+            <label for="task-id">Task ID *</label>
+            <input
+              id="task-id"
+              name="task_id"
+              type="text"
+              placeholder="EX: TASK-101"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="task-title">Title *</label>
+            <input
+              id="task-title"
+              name="title"
+              type="text"
+              placeholder="Fix login bug"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="task-due-date">Due date</label>
+            <input id="task-due-date" name="due_date" type="date" />
+          </div>
+          <div class="field">
+            <label for="task-hours">Estimated hours *</label>
+            <input
+              id="task-hours"
+              name="estimated_hours"
+              type="number"
+              min="0.25"
+              step="0.25"
+              placeholder="3"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="task-importance">Importance (1-10) *</label>
+            <input
+              id="task-importance"
+              name="importance"
+              type="number"
+              min="1"
+              max="10"
+              value="5"
+              required
+            />
+          </div>
+          <div class="field">
+            <label for="task-dependencies">Dependencies</label>
+            <input
+              id="task-dependencies"
+              name="dependencies"
+              type="text"
+              placeholder="Comma separated IDs"
+            />
+            <small class="hint">Example: TASK-100, TASK-102</small>
+          </div>
+          <button id="add-task-btn" type="submit" class="primary">
+            Add Task
+          </button>
+        </form>
+
+        <div class="table-heading">
+          <div>
+            <h3>Stored Tasks</h3>
+            <p>Persisted in SQLite until you remove them.</p>
+          </div>
+          <div class="table-actions">
+            <button id="refresh-btn" type="button" class="ghost">Refresh</button>
+            <button id="clear-db-btn" type="button" class="link-button danger">
+              Delete All
+            </button>
+          </div>
+        </div>
+        <div id="tasks-table" class="tasks-table"></div>
+
+        <div class="bulk-input">
+          <div class="panel-heading">
+            <div>
+              <h3>Bulk JSON Input</h3>
+              <p>Paste an array of tasks to import in one shot.</p>
+            </div>
+            <button id="load-sample-btn" type="button" class="link-button">
+              Load Sample Data
+            </button>
+          </div>
+          <textarea
+            id="bulk-json"
+            rows="6"
+            placeholder='[{"task_id": "TASK-201", "title": "Draft report", ...}]'
+          ></textarea>
+          <button id="bulk-import-btn" type="button" class="secondary">
+            Import JSON Tasks
+          </button>
+        </div>
+      </section>
+
+      <section class="panel results-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Analyze & Prioritize</h2>
+            <p>Pick a strategy to understand the prioritization trade-offs.</p>
+          </div>
+          <div id="analysis-meta" class="analysis-meta"></div>
+        </div>
+
+        <div class="strategy-toggle">
+          <label for="strategy-select">Scoring strategy</label>
+          <select id="strategy-select">
+            <option value="smart_balance">Smart Balance</option>
+            <option value="fastest_wins">Fastest Wins</option>
+            <option value="high_impact">High Impact</option>
+            <option value="deadline_driven">Deadline Driven</option>
+          </select>
+        </div>
+
+        <div class="controls">
+          <button id="analyze-btn" type="button" class="primary wide">
+            Analyze Tasks
+          </button>
+          <button id="suggest-btn" type="button" class="ghost">
+            Get Top 3 Suggestions
+          </button>
+        </div>
+
+        <div id="status-area" class="status-area" role="status"></div>
+
+        <div id="results-grid" class="results-grid"></div>
+      </section>
+
+      <section class="panel graph-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Dependency Graph</h2>
+            <p>Understand blockers and detect cycles before they surprise you.</p>
+          </div>
+        </div>
+        <div id="graph-status" class="status-area"></div>
+        <div id="graph-grid" class="graph-grid"></div>
+      </section>
+
+      <section class="panel matrix-panel">
+        <div class="panel-heading">
+          <div>
+            <h2>Eisenhower Matrix</h2>
+            <p>Urgent vs important view to see where work falls.</p>
+          </div>
+        </div>
+        <div class="matrix-wrapper">
+          <div class="matrix-axis matrix-axis-y">
+            <span>Urgent</span>
+            <span>Not urgent</span>
+          </div>
+          <div id="matrix-grid" class="matrix-grid"></div>
+          <div class="matrix-axis matrix-axis-x">
+            <span>Important</span>
+            <span>Less important</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <template id="task-row-template">
+      <article class="task-row">
+        <div class="task-row__primary">
+          <h4></h4>
+          <p class="meta"></p>
+        </div>
+        <div class="task-row__secondary">
+          <span class="badge"></span>
+          <button type="button" class="link-button danger">Remove</button>
+        </div>
+      </article>
+    </template>
+
+    <template id="result-card-template">
+      <article class="result-card">
+        <div class="result-card__header">
+          <div>
+            <h3></h3>
+            <p class="score"></p>
+          </div>
+          <span class="chip"></span>
+        </div>
+        <ul class="result-card__details"></ul>
+        <p class="explanation"></p>
+        <div class="result-card__signals"></div>
+        <div class="result-card__actions">
+          <button type="button" class="pill" data-feedback="helpful">
+            Helpful
+          </button>
+          <button type="button" class="pill ghost" data-feedback="not-helpful">
+            Not helpful
+          </button>
+        </div>
+      </article>
+    </template>
+
+    <script src="{% static 'js/app.js' %}"></script>
+  </body>
+</html>
+
